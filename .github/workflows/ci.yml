@@ -1,0 +1,33 @@
+name: Go 1.19 CI & Qwencode Automation
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: Build & Test (Go 1.19)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v3
+
+      - name: Setup Go 1.19 (qwencode target)
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.19'
+          cache: true
+
+      - name: Verify Module Dependencies
+        run: go mod verify
+
+      - name: Run Tests with Race Detector
+        run: go test -v -race ./pkg/...
+
+      - name: Compile Terminal Binary
+        run: go build -v -o baguaterm ./cmd/baguaterm
+
+      - name: Verify Scan Command
+        run: ./baguaterm scan --dir dossiers

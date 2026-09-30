@@ -1,0 +1,38 @@
+version: '3'
+
+tasks:
+  default:
+    desc: "Run tests and build binary"
+    cmds:
+      - task: test
+      - task: build
+
+  test:
+    desc: "Run complete unit test suite with verbose output"
+    cmds:
+      - go test -v -race ./pkg/...
+
+  build:
+    desc: "Compile baguaterm binary for Windows"
+    cmds:
+      - go build -v -o baguaterm.exe ./cmd/baguaterm
+
+  scan:
+    desc: "Run Neo-CIA intelligence scan report in terminal"
+    cmds:
+      - go run ./cmd/baguaterm scan --dir dossiers
+
+  tui:
+    desc: "Run interactive classified dossier inspector"
+    cmds:
+      - go run ./cmd/baguaterm tui --dir dossiers
+
+  serve:
+    desc: "Launch Cyberpunk Neo-CIA Web Console at http://localhost:8080"
+    cmds:
+      - go run ./cmd/baguaterm serve --port 8080 --dir dossiers
+
+  clean:
+    desc: "Clean build artifacts"
+    cmds:
+      - cmd: powershell -Command "Remove-Item -Force -ErrorAction SilentlyContinue baguaterm.exe"

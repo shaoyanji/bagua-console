@@ -1,0 +1,442 @@
+:root {
+  --bg-color: #070908;
+  --panel-bg: #0d1210;
+  --panel-border: #1a2a22;
+  --text-main: #00ff66;
+  --text-dim: #008f39;
+  --text-bright: #66ff99;
+  --accent-amber: #ffb000;
+  --accent-red: #ff3333;
+  --accent-cyan: #00e5ff;
+  --crt-scanline: rgba(0, 255, 102, 0.04);
+  --font-mono: "SF Mono", "Consolas", "Courier New", monospace;
+}
+
+[data-theme="amber"] {
+  --bg-color: #090704;
+  --panel-bg: #120e08;
+  --panel-border: #2a2012;
+  --text-main: #ffb000;
+  --text-dim: #996a00;
+  --text-bright: #ffcc44;
+  --crt-scanline: rgba(255, 176, 0, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* CRT Scanlines Overlay */
+body::before {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  z-index: 999;
+  background-size: 100% 3px, 3px 100%;
+  pointer-events: none;
+}
+
+/* CRT Vignette */
+body::after {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0; left: 0; bottom: 0; right: 0;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.85);
+  z-index: 998;
+  pointer-events: none;
+}
+
+header.terminal-header {
+  border-bottom: 2px solid var(--panel-border);
+  background: var(--panel-bg);
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.classified-banner {
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent-red);
+  background: rgba(255, 51, 51, 0.1);
+  padding: 2px 10px;
+  border: 1px solid var(--accent-red);
+  display: inline-block;
+  font-size: 11px;
+}
+
+.terminal-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.terminal-title h1 {
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.header-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+button.cyber-btn {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--text-main);
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s ease;
+}
+
+button.cyber-btn:hover {
+  background: var(--text-main);
+  color: var(--bg-color);
+  box-shadow: 0 0 10px var(--text-main);
+}
+
+.status-ticker {
+  background: rgba(0, 0, 0, 0.5);
+  border-bottom: 1px solid var(--panel-border);
+  padding: 6px 20px;
+  display: flex;
+  gap: 25px;
+  font-size: 11px;
+  overflow-x: auto;
+}
+
+.ticker-item span.label {
+  color: var(--text-dim);
+  margin-right: 5px;
+}
+
+.ticker-item span.val {
+  color: var(--text-bright);
+  font-weight: bold;
+}
+
+/* Main Layout Grid */
+.terminal-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr 380px;
+  height: calc(100vh - 85px);
+  overflow: hidden;
+}
+
+@media (max-width: 1200px) {
+  .terminal-grid {
+    grid-template-columns: 320px 1fr;
+  }
+  .telemetry-pane {
+    display: none;
+  }
+}
+
+.drawer-pane, .reader-pane, .telemetry-pane {
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 1px solid var(--panel-border);
+}
+
+/* Search & Filter Toolbar */
+.search-box {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.search-box input {
+  width: 100%;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: var(--text-main);
+  box-shadow: 0 0 8px rgba(0, 255, 102, 0.3);
+}
+
+/* Dossier Cards in Drawer */
+.dossier-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dossier-card:hover, .dossier-card.active {
+  border-color: var(--text-main);
+  background: rgba(0, 255, 102, 0.05);
+  box-shadow: 0 0 8px rgba(0, 255, 102, 0.2);
+}
+
+.dossier-card .card-id {
+  font-size: 11px;
+  color: var(--accent-amber);
+  display: flex;
+  justify-content: space-between;
+}
+
+.dossier-card .card-title {
+  font-weight: bold;
+  font-size: 12px;
+  margin: 4px 0;
+  color: var(--text-bright);
+}
+
+.dossier-card .card-meta {
+  font-size: 10px;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Reader Pane */
+.dossier-header-block {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.stamp-box {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.stamp {
+  border: 1px solid var(--accent-amber);
+  color: var(--accent-amber);
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.dossier-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: var(--text-bright);
+}
+
+.metadata-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+.metadata-item {
+  border-left: 2px solid var(--text-dim);
+  padding-left: 8px;
+}
+
+.metadata-item span.k {
+  color: var(--text-dim);
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.metadata-item span.v {
+  color: var(--text-main);
+  font-weight: bold;
+}
+
+/* Hexagram & Kelly Analysis Panels */
+.dual-engine-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.engine-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 12px;
+}
+
+.engine-card h3 {
+  font-size: 12px;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+  padding-bottom: 4px;
+}
+
+.ascii-box {
+  background: #000;
+  border: 1px dashed var(--panel-border);
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-bright);
+  white-space: pre;
+}
+
+/* Dossier Markdown Body */
+.markdown-body-render {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.markdown-body-render h1, .markdown-body-render h2, .markdown-body-render h3 {
+  color: var(--text-bright);
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+.markdown-body-render p {
+  margin-bottom: 10px;
+  color: #ccc;
+}
+
+.markdown-body-render ul {
+  padding-left: 20px;
+  margin-bottom: 10px;
+}
+
+/* Redacted text effect */
+.redacted {
+  background: var(--text-main);
+  color: var(--text-main);
+  user-select: none;
+  cursor: help;
+  padding: 0 4px;
+}
+
+.redacted:hover {
+  background: transparent;
+  color: var(--accent-red);
+  border-bottom: 1px dashed var(--accent-red);
+}
+
+/* Recon Images Gallery */
+.recon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.recon-thumb {
+  background: #000;
+  border: 1px solid var(--panel-border);
+  padding: 6px;
+  text-align: center;
+}
+
+.recon-thumb img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+  background: #050806;
+}
+
+.recon-thumb .caption {
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Telemetry Canvas Plots */
+.plot-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.plot-card h4 {
+  font-size: 11px;
+  color: var(--accent-amber);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+
+canvas.telemetry-canvas {
+  width: 100%;
+  height: 130px;
+  background: #000;
+  border: 1px solid var(--panel-border);
+  display: block;
+}
+
+/* Bagua Radar Wheel SVG */
+#bagua-radar-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0;
+}
+
+#bagua-radar-svg {
+  width: 220px;
+  height: 220px;
+}
+
+.radar-sector {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.radar-sector:hover {
+  filter: drop-shadow(0 0 6px var(--text-main));
+}
+
+/* Ingestion Drop Zone Modal */
+.dropzone {
+  border: 2px dashed var(--panel-border);
+  background: rgba(0, 0, 0, 0.4);
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.dropzone:hover, .dropzone.dragover {
+  border-color: var(--text-main);
+  background: rgba(0, 255, 102, 0.05);
+}

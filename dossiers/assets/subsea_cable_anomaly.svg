@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="100%" height="100%">
+  <rect width="400" height="240" fill="#090606" stroke="#2a1212" stroke-width="2"/>
+  <text x="15" y="25" fill="#ff3333" font-family="monospace" font-size="10" font-weight="bold">OSCILLOSCOPE TELEMETRY // SUBSEA CABLE INTERTIE</text>
+  <text x="385" y="25" fill="#ffb000" font-family="monospace" font-size="9" text-anchor="end">50.02 Hz → 48.91 Hz GLITCH</text>
+  
+  <!-- Oscillogram Grid -->
+  <g stroke="#1a0c0c" stroke-width="1">
+    <line x1="0" y1="60" x2="400" y2="60"/>
+    <line x1="0" y1="120" x2="400" y2="120"/>
+    <line x1="0" y1="180" x2="400" y2="180"/>
+    <line x1="50" y1="0" x2="50" y2="240"/>
+    <line x1="100" y1="0" x2="100" y2="240"/>
+    <line x1="150" y1="0" x2="150" y2="240"/>
+    <line x1="200" y1="0" x2="200" y2="240"/>
+    <line x1="250" y1="0" x2="250" y2="240"/>
+    <line x1="300" y1="0" x2="300" y2="240"/>
+    <line x1="350" y1="0" x2="350" y2="240"/>
+  </g>
+  
+  <!-- Nominal Sine Wave (Left) -->
+  <path d="M 0 120 Q 25 60 50 120 T 100 120 T 150 120 T 200 120" fill="none" stroke="#00ff66" stroke-width="2"/>
+  
+  <!-- Frequency Perturbation & Harmonics Glitch (Right) -->
+  <path d="M 200 120 Q 215 30 230 180 T 260 50 T 290 200 T 320 80 T 350 170 T 380 100 T 400 140" fill="none" stroke="#ff3333" stroke-width="2.5"/>
+  
+  <!-- Glitch Marker -->
+  <rect x="210" y="45" width="160" height="150" fill="rgba(255, 51, 51, 0.08)" stroke="#ff3333" stroke-dasharray="3,3"/>
+  <text x="290" y="62" fill="#ff3333" font-family="monospace" font-size="9" text-anchor="middle" font-weight="bold">SYNCHROPHASOR DESYNC</text>
+  <text x="290" y="76" fill="#ffcc44" font-family="monospace" font-size="8" text-anchor="middle">ΔP/Δt = -11.4 MW/min</text>
+  
+  <!-- Footer Specs -->
+  <text x="15" y="225" fill="#886666" font-family="monospace" font-size="8">SAMPLE FREQ: 4.8 kHz // IEC 61850 PROTOCOL CORRUPTION DETECTED</text>
+</svg>

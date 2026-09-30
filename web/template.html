@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT B.A.G.U.A. // NEO-CIA CYBER-PHYSICAL TERMINAL</title>
+  <link rel="stylesheet" href="/static/css/brutalist.css">
+</head>
+<body>
+  <!-- Classification Banner & Header -->
+  <header class="terminal-header">
+    <div class="terminal-title">
+      <span class="classified-banner">TOP SECRET // NOFORN // SCI-BAGUA</span>
+      <h1>PROJECT XUN // B.A.G.U.A. CONSOLE</h1>
+    </div>
+    <div class="header-controls">
+      <span id="filter-status" style="font-size: 11px; color: var(--accent-amber); font-weight: bold;"></span>
+      <button id="btn-toggle-theme" class="cyber-btn" onclick="toggleTheme()">[ THEME: GREEN ]</button>
+    </div>
+  </header>
+
+  <!-- Real-time Telemetry Status Ticker -->
+  <div class="status-ticker">
+    <div class="ticker-item"><span class="label">ACTIVE DOSSIERS:</span><span class="val" id="stat-total-dossiers">--</span></div>
+    <div class="ticker-item"><span class="label">THREAT VECTORS:</span><span class="val" id="stat-active-threats" style="color: var(--accent-amber);">--</span></div>
+    <div class="ticker-item"><span class="label">CRITICAL ALERTS:</span><span class="val" id="stat-critical-alerts" style="color: var(--accent-red);">--</span></div>
+    <div class="ticker-item"><span class="label">RESERVE CAPITAL:</span><span class="val" id="stat-total-capital">--</span></div>
+    <div class="ticker-item"><span class="label">REGIONAL WIND:</span><span class="val" id="stat-avg-wind">--</span></div>
+    <div class="ticker-item"><span class="label">KERNEL:</span><span class="val">GO-1.19-PURE</span></div>
+  </div>
+
+  <!-- Terminal 3-Column Workstation Grid -->
+  <main class="terminal-grid">
+    <!-- Left Pane: Dossier Catalog & Ingestion Drawer -->
+    <section class="drawer-pane">
+      <div id="ingest-dropzone" class="dropzone">
+        <div style="font-weight: bold; color: var(--text-bright); margin-bottom: 4px;">+ INGEST INTELLIGENCE</div>
+        <div style="font-size: 10px; color: var(--text-dim);">DROP .MD DOSSIER &amp; RECON ASSETS</div>
+        <input type="file" id="file-upload-input" style="display: none;" multiple accept=".md,.png,.jpg,.jpeg,.svg">
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="[/] Search dossiers, trigrams, CVEs..." autocomplete="off">
+      </div>
+
+      <div id="dossier-list">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Center Pane: Dossier Viewer & Intelligence Briefing -->
+    <section class="reader-pane" id="dossier-reader-content">
+      <div style="padding: 40px; text-align: center; color: var(--text-dim);">
+        INITIALIZING SECURE LINK TO DIRECTORATE DS&amp;T VAULT...
+      </div>
+    </section>
+
+    <!-- Right Pane: Telemetry & Epistemic Analytics -->
+    <section class="telemetry-pane">
+      <div class="plot-card">
+        <h4>BAGUA RADAR (八卦) <span style="font-size: 9px; color: var(--text-dim);">LATER HEAVEN</span></h4>
+        <div id="bagua-radar-container"></div>
+      </div>
+
+      <div class="plot-card">
+        <h4>WEIBULL WIND STOCHASTICS <span style="font-size: 9px; color: var(--text-dim);">VELOCITY DENSITY</span></h4>
+        <canvas id="weibull-canvas" class="telemetry-canvas"></canvas>
+      </div>
+
+      <div class="plot-card">
+        <h4>KELLY CRITERION GROWTH <span style="font-size: 9px; color: var(--text-dim);">g(f) LOG UTILITY</span></h4>
+        <canvas id="kelly-canvas" class="telemetry-canvas"></canvas>
+      </div>
+
+      <div class="plot-card">
+        <h4>GRID RAMP TELEMETRY</h4>
+        <div style="font-size: 11px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;">
+          <div><span style="color: var(--text-dim);">GENERATION:</span> <span id="telemetry-power" style="color: var(--text-bright); font-weight: bold;">--</span></div>
+          <div><span style="color: var(--text-dim);">RAMP-RATE:</span> <span id="telemetry-ramp" style="font-weight: bold;">--</span></div>
+          <div><span style="color: var(--text-dim);">SPIN RESERVE:</span> <span id="telemetry-reserve" style="color: var(--accent-cyan); font-weight: bold;">--</span></div>
+          <div><span style="color: var(--text-dim);">ALERT STATE:</span> <span id="telemetry-alert" style="font-weight: bold;">--</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/telemetry.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
