@@ -2,20 +2,50 @@ version: '3'
 
 tasks:
   default:
-    desc: "Run tests and build binary"
+    desc: "Run tests and build native binary"
     cmds:
       - task: test
       - task: build
 
   test:
-    desc: "Run complete unit test suite with verbose output"
+    desc: "Run complete unit test suite"
     cmds:
-      - go test -v -race ./pkg/...
+      - go test -v ./pkg/... ./cmd/...
 
   build:
-    desc: "Compile baguaterm binary for Windows"
+    desc: "Compile native binary for local host"
     cmds:
-      - go build -v -o baguaterm.exe ./cmd/baguaterm
+      - go build -v -ldflags="-s -w" -o bin/baguaterm.exe ./cmd/baguaterm
+
+  build-all:
+    desc: "Cross-compile for all targets: Windows, Linux, aarch64, and RPi3"
+    cmds:
+      - task: build-windows
+      - task: build-linux
+      - task: build-aarch64
+      - task: build-rpi3
+
+  build-windows:
+    desc: "Compile for Windows (amd64 and arm64)"
+    cmds:
+      - cmd: powershell -Command '$env:CGO_ENABLED="0"; $env:GOOS="windows"; $env:GOARCH="amd64"; go build -ldflags="-s -w" -o bin/baguaterm-windows-amd64.exe ./cmd/baguaterm'
+      - cmd: powershell -Command '$env:CGO_ENABLED="0"; $env:GOOS="windows"; $env:GOARCH="arm64"; go build -ldflags="-s -w" -o bin/baguaterm-windows-arm64.exe ./cmd/baguaterm'
+
+  build-linux:
+    desc: "Compile for Linux amd64"
+    cmds:
+      - cmd: powershell -Command '$env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="amd64"; go build -ldflags="-s -w" -o bin/baguaterm-linux-amd64 ./cmd/baguaterm'
+
+  build-aarch64:
+    desc: "Compile for Linux ARM64 / aarch64 (RPi4/5, Graviton, Apple Silicon Linux)"
+    cmds:
+      - cmd: powershell -Command '$env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="arm64"; go build -ldflags="-s -w" -o bin/baguaterm-linux-arm64 ./cmd/baguaterm'
+
+  build-rpi3:
+    desc: "Compile for Raspberry Pi 3 (32-bit armv7 and 64-bit arm64)"
+    cmds:
+      - cmd: powershell -Command '$env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="arm"; $env:GOARM="7"; go build -ldflags="-s -w" -o bin/baguaterm-rpi3-armv7 ./cmd/baguaterm'
+      - cmd: powershell -Command '$env:CGO_ENABLED="0"; $env:GOOS="linux"; $env:GOARCH="arm64"; go build -ldflags="-s -w" -o bin/baguaterm-rpi3-arm64 ./cmd/baguaterm'
 
   scan:
     desc: "Run Neo-CIA intelligence scan report in terminal"
@@ -33,6 +63,6 @@ tasks:
       - go run ./cmd/baguaterm serve --port 8080 --dir dossiers
 
   clean:
-    desc: "Clean build artifacts"
+    desc: "Clean compiled binaries in bin/"
     cmds:
-      - cmd: powershell -Command "Remove-Item -Force -ErrorAction SilentlyContinue baguaterm.exe"
+      - cmd: powershell -Command 'Remove-Item -Recurse -Force -ErrorAction SilentlyContinue bin'

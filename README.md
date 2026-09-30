@@ -136,6 +136,29 @@ go run ./cmd/baguaterm serve --port 8080 --dir dossiers
 ```
 Then navigate to **`http://localhost:8080`**.
 
+### 5. Multi-Architecture Cross-Compilation Matrix
+Compile static, zero-CGO binaries across all target platforms using either `just` or `task`:
+
+```bash
+# Build all target architectures simultaneously
+just build-all    # or: task build-all
+
+# Target-specific builds:
+just build-windows  # Windows x86_64 and arm64 (.exe)
+just build-linux    # Linux x86_64 server
+just build-aarch64  # Linux ARM64 (RPi4/5, AWS Graviton, Apple Silicon Linux)
+just build-rpi3     # Raspberry Pi 3 (32-bit ARMv7 and 64-bit ARM64)
+```
+
+Binaries are emitted to `bin/`:
+- `bin/baguaterm-windows-amd64.exe`
+- `bin/baguaterm-windows-arm64.exe`
+- `bin/baguaterm-linux-amd64`
+- `bin/baguaterm-linux-arm64`
+- `bin/baguaterm-rpi3-armv7`
+- `bin/baguaterm-rpi3-arm64`
+
+
 ---
 
 ## 🗂 Dossier Ingestion Format
