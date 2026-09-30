@@ -50,3 +50,9 @@ Because this incident features an **unknown-unknown** epistemic stance ($\sigma 
 - **Raw Kelly:** 38.3%
 - **Epistemic Haircut:** Quarter-Kelly ($f^*/4 = 9.58\%$)
 - **Action:** REJECT ungrounded market purchases. Execute deterministic physical tripwire: island the corridor and engage Black Start diesel generators.
+
+### 4. TRIGRAM COGNITIVE AUDIT STREAM (v1.9i)
+☶ [Substation Perimeter Lockout] — Halting all external telemetry inputs; isolating affected 380kV busbars.
+☵ [Phase Angle Deviation Uncertainty] — Explicit uncertainty flagged: PMU timing offset cannot be authenticated.
+☳ [Black Start Kinetic Actuation] — Tripwire executed: activating local autonomous islanding and spinning reserves.
+

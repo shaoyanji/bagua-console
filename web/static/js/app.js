@@ -132,6 +132,30 @@ function selectDossier(id) {
   renderTelemetry(d);
 }
 
+const protocolDictionary = {
+  "Qian":  { glyph: "☰", role: "Heaven",   op: "final_assertion",          constraint: "illegal if ☵ active",           binary: "111" },
+  "Kun":   { glyph: "☷", role: "Earth",    op: "transmission_end",         constraint: "out_of_band only",              binary: "000" },
+  "Li":    { glyph: "☲", role: "Fire",     op: "evidence_based_reasoning", constraint: "requires provenance",           binary: "101" },
+  "Kan":   { glyph: "☵", role: "Water",    op: "explicit_uncertainty",     constraint: "persists until resolved by ☲ OR ☶", binary: "010" },
+  "Gen":   { glyph: "☶", role: "Mountain", op: "halt_and_reanchor",        constraint: "terminal state for ☵ if void",  binary: "001" },
+  "Zhen":  { glyph: "☳", role: "Thunder",  op: "action_and_commit",        constraint: "requires prior ☲ + cleared ☵",  binary: "100" },
+  "Xun":   { glyph: "☴", role: "Wind",     op: "persistent_tension",       constraint: "stateful audit of blockage",    binary: "011" },
+  "Dui":   { glyph: "☱", role: "Lake",     op: "external_validation",      constraint: "must map to tool or source",    binary: "110" },
+};
+
+function updateProtocolInspector(trigramName) {
+  const p = protocolDictionary[trigramName] || { glyph: "卦", role: trigramName, op: "state_vector", constraint: "none", binary: "---" };
+  const opEl = document.getElementById("proto-op");
+  const roleEl = document.getElementById("proto-role");
+  const consEl = document.getElementById("proto-constraint");
+  const binEl = document.getElementById("proto-binary");
+
+  if (opEl) opEl.innerText = p.op;
+  if (roleEl) roleEl.innerText = `${p.glyph} ${p.role}`;
+  if (consEl) consEl.innerText = p.constraint;
+  if (binEl) binEl.innerText = `BIN: ${p.binary}`;
+}
+
 function renderDossierReader(d) {
   const reader = document.getElementById("dossier-reader-content");
   if (!reader) return;
@@ -158,6 +182,40 @@ function renderDossierReader(d) {
               <div class="caption">${escapeHtml(img.split('/').pop())}</div>
             </div>
           `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // Trigram Cognitive Audit Stream (Protocol v1.9i)
+  let auditHtml = "";
+  if (d.audit_stream && d.audit_stream.length > 0) {
+    const govBadge = d.governance && d.governance.valid
+      ? `<span style="color: var(--text-bright); border: 1px solid var(--text-bright); padding: 1px 6px; font-size: 9px;">GOVERNANCE: COMPLIANT // V1.9i</span>`
+      : `<span style="color: var(--accent-red); border: 1px solid var(--accent-red); padding: 1px 6px; font-size: 9px;">GOVERNANCE: VIOLATION DETECTED</span>`;
+
+    auditHtml = `
+      <div class="engine-card" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--panel-border); padding-bottom: 4px;">
+          <h3 style="margin: 0; border: none; padding: 0;">Trigram Cognitive Audit Stream <span style="color: var(--accent-amber);">[${escapeHtml(d.protocol_rhythm || 'RHYTHM')}]</span></h3>
+          ${govBadge}
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 11px;">
+          ${d.audit_stream.map(act => {
+            let glyphColor = "var(--accent-amber)";
+            if (act.glyph === "☰") glyphColor = "var(--accent-cyan)";
+            else if (act.glyph === "☵") glyphColor = "var(--accent-red)";
+            else if (act.glyph === "☳") glyphColor = "var(--text-bright)";
+            else if (act.glyph === "☲") glyphColor = "var(--accent-amber)";
+            return `
+              <div style="background: rgba(0,0,0,0.5); border: 1px solid var(--panel-border); padding: 6px 10px; display: flex; align-items: baseline; gap: 8px;">
+                <span style="font-size: 14px; font-weight: bold; color: ${glyphColor};">${act.glyph}</span>
+                <span style="color: var(--text-bright); font-weight: bold;">[${escapeHtml(act.subtitle)}]</span>
+                <span style="color: var(--text-dim);">—</span>
+                <span style="color: #ccc;">${escapeHtml(act.content)}</span>
+              </div>
+            `;
+          }).join("")}
         </div>
       </div>
     `;
@@ -198,6 +256,8 @@ function renderDossierReader(d) {
       </div>
     </div>
 
+    ${auditHtml}
+
     <div class="markdown-body-render">
       ${bodyHtml}
       ${imagesHtml}
@@ -210,6 +270,9 @@ function renderTelemetry(d) {
   renderBaguaRadar("bagua-radar-container", allTrigrams, d.hexagram.upper.name, (trigramName) => {
     selectTrigramFilter(trigramName);
   });
+
+  // Protocol Operator Inspector from BAGUA.yaml
+  updateProtocolInspector(d.hexagram.upper.name);
 
   // 2. Weibull Wind Plot
   drawWeibullPlot("weibull-canvas", d.wind_telemetry.weibull_k, d.wind_telemetry.weibull_c, d.wind_telemetry.mean_speed);
@@ -231,6 +294,7 @@ window.selectTrigramFilter = function(name) {
   } else {
     currentTrigramFilter = name;
   }
+  updateProtocolInspector(name);
   const filterIndicator = document.getElementById("filter-status");
   if (filterIndicator) {
     filterIndicator.innerText = currentTrigramFilter ? `[ FILTER: ${currentTrigramFilter.toUpperCase()} ]` : "";

@@ -102,7 +102,33 @@ func RenderDossierDetail(d dossier.Dossier) string {
 	sb.WriteString(fmt.Sprintf("Spinning Reserve Req   : %.2f MW\n", d.WindReport.ReserveDeficitMW))
 	sb.WriteString(fmt.Sprintf("Intermittency Alert    : %s\n\n", d.WindReport.AlertLevel))
 
-	sb.WriteString(fmt.Sprintf("%s[ 4. CLASSIFIED BRIEFING MEMORANDUM ]%s\n", AnsiCyan, AnsiReset))
+	sb.WriteString(fmt.Sprintf("%s[ 4. TRIGRAM COGNITIVE AUDIT STREAM (v1.9i) ]%s\n", AnsiCyan, AnsiReset))
+	govStatus := fmt.Sprintf("%sVALID // COMPLIANT%s", AnsiGreen, AnsiReset)
+	if !d.Governance.Valid {
+		govStatus = fmt.Sprintf("%sVIOLATION DETECTED%s: %s", AnsiRed, AnsiReset, strings.Join(d.Governance.Violations, "; "))
+	}
+	sb.WriteString(fmt.Sprintf("Protocol Rhythm        : %s%s%s\n", AnsiBold, d.ProtocolRhythm, AnsiReset))
+	sb.WriteString(fmt.Sprintf("Governance Gate        : %s\n\n", govStatus))
+	for _, act := range d.AuditStream {
+		glyphColor := AnsiAmber
+		switch act.Glyph {
+		case "☰":
+			glyphColor = AnsiCyan
+		case "☲":
+			glyphColor = AnsiAmber
+		case "☵":
+			glyphColor = AnsiRed
+		case "☳":
+			glyphColor = AnsiGreen
+		}
+		sb.WriteString(fmt.Sprintf("  %s%s%s %s[%s]%s — %s\n",
+			glyphColor, act.Glyph, AnsiReset,
+			AnsiBold, act.Subtitle, AnsiReset,
+			act.Content))
+	}
+	sb.WriteString("\n")
+
+	sb.WriteString(fmt.Sprintf("%s[ 5. CLASSIFIED BRIEFING MEMORANDUM ]%s\n", AnsiCyan, AnsiReset))
 	sb.WriteString(d.MarkdownBody)
 	sb.WriteString("\n")
 

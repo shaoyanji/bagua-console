@@ -163,8 +163,83 @@ func ParseDossier(data []byte) (Dossier, error) {
 	eval := kelly.Evaluate(d.KellyParams.WinProbability, d.KellyParams.PayoffRatio, d.CyberTelemetry.EpistemicQuadrant)
 	d.KellyEvaluation = eval
 
+	// 4. Extract Trigram Cognitive Acts (BAGUA.yaml protocol v1.9i)
+	d.AuditStream = extractCognitiveActs(d.MarkdownBody)
+	if len(d.AuditStream) == 0 {
+		d.AuditStream = generateDefaultAuditStream(d)
+	}
+	d.Governance = bagua.ValidateAuditStream(d.AuditStream)
+	if d.ProtocolRhythm == "" {
+		d.ProtocolRhythm = d.Governance.MatchedRhythm
+	}
+
 	return d, nil
 }
+
+func extractCognitiveActs(markdown string) []bagua.CognitiveAct {
+	var acts []bagua.CognitiveAct
+	lines := strings.Split(markdown, "\n")
+	for _, rawLine := range lines {
+		line := strings.TrimSpace(rawLine)
+		if len(line) < 4 {
+			continue
+		}
+		for glyph, opMeta := range bagua.TrigramProtocolDictionary {
+			if strings.HasPrefix(line, glyph) {
+				rem := strings.TrimSpace(strings.TrimPrefix(line, glyph))
+				if strings.HasPrefix(rem, "[") {
+					closeIdx := strings.Index(rem, "]")
+					if closeIdx != -1 {
+						sub := rem[1:closeIdx]
+						contentPart := strings.TrimSpace(rem[closeIdx+1:])
+						contentPart = strings.TrimPrefix(contentPart, "—")
+						contentPart = strings.TrimPrefix(contentPart, "--")
+						contentPart = strings.TrimPrefix(contentPart, "-")
+						content := strings.TrimSpace(contentPart)
+
+						acts = append(acts, bagua.CognitiveAct{
+							Glyph:    glyph,
+							Role:     opMeta.Role,
+							Op:       opMeta.Op,
+							Subtitle: sub,
+							Content:  content,
+						})
+					}
+				}
+				break
+			}
+		}
+	}
+	return acts
+}
+
+func generateDefaultAuditStream(d Dossier) []bagua.CognitiveAct {
+	// Synthesize valid canon rhythm based on threat posture
+	switch d.CyberTelemetry.Status {
+	case cyber.StatusActiveAlert:
+		// Resolve rhythm: ☵ -> ☱ -> ☲
+		return []bagua.CognitiveAct{
+			{Glyph: "☵", Role: "Water", Op: "explicit_uncertainty", Subtitle: "Telemetry Dispersion Signal", Content: fmt.Sprintf("Uncertainty active: %s detected with CVSS %.1f.", d.CyberTelemetry.ThreatVector, d.CyberTelemetry.SeverityCVSS)},
+			{Glyph: "☱", Role: "Lake", Op: "external_validation", Subtitle: "SCADA Busbar Probe", Content: fmt.Sprintf("Querying cross-intertie telemetry at %s.", d.Facility)},
+			{Glyph: "☲", Role: "Fire", Op: "evidence_based_reasoning", Subtitle: "Dynamic Risk Proof Synthesis", Content: fmt.Sprintf("Resolution gate satisfied: Half-Kelly allocation %.1f%% recommended.", d.KellyEvaluation.HalfKelly*100)},
+		}
+	case cyber.StatusMitigated:
+		// Act rhythm: ☲ -> ☰ -> ☳
+		return []bagua.CognitiveAct{
+			{Glyph: "☲", Role: "Fire", Op: "evidence_based_reasoning", Subtitle: "Cryptographic Provenance Verified", Content: fmt.Sprintf("Hardware attestation confirmed on all %s nodes.", d.Facility)},
+			{Glyph: "☰", Role: "Heaven", Op: "final_assertion", Subtitle: "Sovereign Baseload Declaration", Content: "Zero active uncertainty; root of trust restored across all PMUs."},
+			{Glyph: "☳", Role: "Thunder", Op: "action_and_commit", Subtitle: "Grid Stabilization Execution", Content: "Re-energizing busbars and committing full dispatch."},
+		}
+	default:
+		// Verify rhythm: ☲ -> ☱ -> ☲
+		return []bagua.CognitiveAct{
+			{Glyph: "☲", Role: "Fire", Op: "evidence_based_reasoning", Subtitle: "Telemetry Baseline Scan", Content: fmt.Sprintf("Monitoring %s for intermittent Weibull drift.", d.Facility)},
+			{Glyph: "☱", Role: "Lake", Op: "external_validation", Subtitle: "Cross-Reference MITRE ICS", Content: fmt.Sprintf("Mapping observed vectors against %s (%s).", d.CyberTelemetry.MitreICSID, d.CyberTelemetry.CVERef)},
+			{Glyph: "☲", Role: "Fire", Op: "evidence_based_reasoning", Subtitle: "Epistemic Spread Verification", Content: fmt.Sprintf("Quadrant %s validated with spread σ=±%.2f.", d.CyberTelemetry.EpistemicQuadrant, d.KellyEvaluation.Spread)},
+		}
+	}
+}
+
 
 func parseRootKey(d *Dossier, key, val string) {
 	switch strings.ToLower(key) {

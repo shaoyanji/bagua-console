@@ -48,6 +48,9 @@ type Dossier struct {
 	CyberTelemetry  CyberTelemetryData   `json:"cyber_telemetry"`
 	KellyParams     KellyInputParams     `json:"kelly_params"`
 	KellyEvaluation kelly.KellyEvaluation`json:"kelly_evaluation"`
+	ProtocolRhythm  string               `json:"protocol_rhythm"`
+	AuditStream     []bagua.CognitiveAct `json:"audit_stream"`
+	Governance      bagua.ValidationResult`json:"governance"`
 	ReconImages     []string             `json:"recon_images"`
 	RawContent      string               `json:"raw_content"`
 	MarkdownBody    string               `json:"markdown_body"`
