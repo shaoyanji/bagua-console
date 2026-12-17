@@ -5,7 +5,6 @@
 
 ![Go Version](https://img.shields.io/badge/Go-1.19-00ff66?style=flat-square&logo=go)
 ![Architecture](https://img.shields.io/badge/Architecture-Zero--CGO%20Pure--Go-1f69ff?style=flat-square)
-![Qwencode Ready](https://img.shields.io/badge/Qwencode%20PR%20Agent-Compatible-ffb000?style=flat-square)
 ![Security Clearance](https://img.shields.io/badge/Clearance-TOP%20SECRET%20%2F%2F%20SCI--BAGUA-ff3333?style=flat-square)
 ![Mathematical Models](https://img.shields.io/badge/Models-Kelly%20%7C%20Weibull%20%7C%20Bagua-blueviolet?style=flat-square)
 
@@ -21,10 +20,10 @@
 ╚══════════════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
-The system acts as a specialized operations terminal monitoring critical renewable energy grids—specifically offshore wind farm clusters facing the dual threats of **meteorological intermittency** and **adversarial cyber-physical penetration**.
+Bagua Console is a terminal and web application for reviewing Markdown dossiers about **offshore wind intermittency** and **ICS/SCADA security incidents**. It analyzes data supplied in the dossiers; it does not connect to live grid telemetry, control equipment, or dispatch reserves.
 
 ### 1. The Bagua Eight Trigrams (八卦) State Space
-The eight primordial trigrams are formulated as orthogonal basis vectors in cyber-physical phase space:
+The eight trigrams are used as labels for classifying cyber-physical scenarios:
 
 | Trigram | Glyph | Element | Cyber-Physical Domain | Epistemic Directive |
 |---|---|---|---|---|
@@ -37,10 +36,10 @@ The eight primordial trigrams are formulated as orthogonal basis vectors in cybe
 | **Gen (艮)** | ☶ | Mountain | Air-Gap Firewalls, Unidirectional Diodes | Epistemic Gating Lockout |
 | **Dui (兌)** | ☱ | Lake | Curtailment Bleed, Battery Reserve Depletion | Reserve Arbitrage Management |
 
-Combining the Macro Grid state (Upper Trigram) and Local Turbine state (Lower Trigram) yields one of **64 operational hexagrams** (e.g., **Hexagram 59: 渙 Huan / Dispersion** = Wind `Xun` over Water `Kan`).
+The dossier's macro and local trigram labels form the upper and lower halves of a hexagram. Of the 64 possible pairings, some have catalog entries (e.g., **Hexagram 59: 渙 Huan / Dispersion** = Wind `Xun` over Water `Kan`); the rest are synthesized from the two trigrams.
 
 ### 2. Kelly Criterion & Epistemic Uncertainty Spreads
-For any defensive reserve commitment or grid mitigation bet:
+The model estimates a Kelly fraction for a proposed mitigation:
 $$f^* = \frac{b \cdot p - (1 - p)}{b} = \frac{(b + 1)p - 1}{b}$$
 
 Where $p$ is the probability of successful containment and $b$ is the payoff odds ratio. Uncertainty spreads ($\sigma$) are determined by the Rumsfeld epistemic quadrant:
@@ -49,14 +48,14 @@ Where $p$ is the probability of successful containment and $b$ is the payoff odd
 - **Known-Unknown**: $\sigma = \pm 0.15$ (Unmeasured parameter)
 - **Unknown-Unknown**: $\sigma = \pm 0.25$ (Zero-day exploit / black-box attack)
 
-Quantitative **Risk of Ruin ($R$)** guardrails prevent reserve depletion:
+The **Risk of Ruin ($R$)** calculation is an estimate, not an enforced limit. The approximation uses a cushion of $K = 10$ risk units:
 $$R = \left(\frac{1 - p}{p}\right)^{\frac{2K}{f^*}}$$
 
-### 3. Wind Intermittency Physics Engine
+### 3. Wind Intermittency Modeling
 - **Weibull Probability Density Function**:
   $$f(v; k, c) = \left(\frac{k}{c}\right) \left(\frac{v}{c}\right)^{k-1} e^{-(v/c)^k}$$
 - **Turbine Power Curve**: Models cut-in ($3\text{ m/s}$), rated plateau ($12\text{ m/s}$), and cut-out storm protection ($25\text{ m/s}$).
-- **Ramp-Rate Telemetry**: Dynamic evaluation of $\frac{dP}{dt}$ (MW/min) to detect dangerous power drops requiring immediate spinning reserve dispatch.
+- **Ramp-Rate and Reserve Estimates**: The model calculates a ramp rate (MW/min), a reserve estimate, and an alert level from dossier inputs. A nonzero ramp rate supplied in the dossier overrides the displayed rate; it does not trigger a dispatch.
 
 ---
 
@@ -70,7 +69,8 @@ bagua-console/
 ├── pkg/
 │   ├── bagua/
 │   │   ├── trigram.go             # 8 Trigram archetypes, bitmasks, ASCII renderer
-│   │   ├── hexagram.go            # 64 Hexagram synthesis & tactical scenarios
+│   │   ├── hexagram.go            # Cataloged hexagrams and fallback synthesis
+│   │   ├── protocol.go            # Cognitive acts and audit validation
 │   │   └── trigram_test.go        # Unit tests
 │   ├── kelly/
 │   │   ├── criterion.go           # Kelly fraction, Rumsfeld spread, ruin risk
@@ -79,20 +79,20 @@ bagua-console/
 │   │   ├── weibull.go             # Weibull PDF, CDF, power curve, ramp rate
 │   │   └── wind_test.go           # Wind dynamic calculations tests
 │   ├── cyber/
-│   │   ├── threats.go             # ICS/SCADA taxonomy, zero-trust SHA-256
+│   │   ├── threats.go             # ICS/SCADA taxonomy and SHA-256 helpers
 │   │   └── cyber_test.go          # Cryptographic tests
 │   ├── dossier/
 │   │   ├── model.go               # Dossier data structures
 │   │   ├── parser.go              # Markdown frontmatter parser
-│   │   ├── store.go               # Thread-safe in-memory store & search index
+│   │   ├── store.go               # Thread-safe in-memory store and text search
 │   │   └── parser_test.go         # Ingestion tests
 │   └── server/
-│       ├── handlers.go / server.go# REST API & static file dispatch
+│       ├── server.go              # HTTP routes, API handlers, and static assets
 │       └── tui.go                 # ANSI/ASCII terminal HUD renderer
 ├── web/
 │   ├── static/
 │   │   ├── css/brutalist.css      # Amber/Green CRT scanlines & neoCIA styling
-│   │   ├── js/app.js              # Live search, theme switch, ingestion controller
+│   │   ├── js/app.js              # Dossier search, theme switch, ingestion controller
 │   │   └── js/telemetry.js        # Canvas Weibull, Kelly curve, SVG Bagua radar
 │   ├── template.html              # Embedded HTML5 classified terminal shell
 │   └── embed.go                   # Go 1.19 embed.FS packaging
@@ -103,6 +103,7 @@ bagua-console/
 │   ├── QIAN-004-SYNCHRONOUS-HEAVEN.md # Cryptographic sovereign reference node
 │   └── assets/                    # Recon images, radar plots, oscillograms
 ├── go.mod                         # Go 1.19 module definition
+├── Justfile                       # Build, test, run recipes
 └── Taskfile.yml                   # Build, test, run automation
 ```
 
@@ -110,9 +111,11 @@ bagua-console/
 
 ## 🚀 Quickstart & Usage
 
-### 1. Run Unit Tests (100% Go 1.19 Standard Library)
+### 1. Run Unit Tests
+The race detector requires CGO and a C compiler, although the application can be built without CGO.
+
 ```bash
-go test -v -race ./pkg/...
+go test -v -race ./pkg/... ./cmd/...
 ```
 
 ### 2. High-Contrast Terminal Scan
@@ -121,8 +124,8 @@ Render the classified intelligence summary table directly in your ANSI terminal:
 go run ./cmd/baguaterm scan --dir dossiers
 ```
 
-### 3. Interactive Terminal TUI Mode
-Inspect detailed mathematical telemetry and classified incident memos in terminal:
+### 3. Terminal Dossier Inspection
+Print the summary and first dossier, or print a specific dossier by ID:
 ```bash
 go run ./cmd/baguaterm tui --dir dossiers
 # Or inspect a specific dossier:
@@ -137,10 +140,10 @@ go run ./cmd/baguaterm serve --port 8080 --dir dossiers
 Then navigate to **`http://localhost:8080`**.
 
 ### 5. Multi-Architecture Cross-Compilation Matrix
-Compile static, zero-CGO binaries across all target platforms using either `just` or `task`:
+The cross-compilation recipes require Go 1.19 or later, either `just` or `task`, and PowerShell available on `PATH` as `powershell` (the name invoked by both files, not `pwsh`). For a native build without PowerShell, run `go build ./cmd/baguaterm`.
 
 ```bash
-# Build all target architectures simultaneously
+# Build all configured targets
 just build-all    # or: task build-all
 
 # Target-specific builds:
@@ -163,7 +166,7 @@ Binaries are emitted to `bin/`:
 
 ## 🗂 Dossier Ingestion Format
 
-Dossiers are authored as Markdown documents with YAML frontmatter. Images placed in `dossiers/assets/` are linked automatically:
+Dossiers are Markdown documents with YAML-style frontmatter. Put recon images in `dossiers/assets/` and list each one as `assets/<filename>` under `recon_images` to display it in the web console. Placing a file in the assets directory or uploading it does not add the reference automatically. If you serve a different assets directory with `serve --assets <path>`, the references still use `assets/`.
 
 ```markdown
 ---
@@ -201,17 +204,14 @@ recon_images:
 Telemetry desynchronization detected across offshore nacelles...
 ```
 
-To ingest new dossiers from the command line:
+To ingest new dossiers from the command line, put `--dir` before the Markdown file path. The CLI copies the Markdown only; copy any referenced images into the assets directory separately.
 ```bash
-go run ./cmd/baguaterm ingest path/to/new_dossier.md --dir dossiers
+go run ./cmd/baguaterm ingest --dir dossiers path/to/new_dossier.md
 ```
-Or simply drag and drop `.md` dossiers and recon images directly onto the web console dropzone!
+In the web console, drop one `.md` dossier at a time, optionally with its referenced `.png`, `.jpg`, or `.svg` images. The configured assets directory must already exist and be writable for image uploads.
 
 ---
 
-## 🤖 Qwencode PR Agent Integration
+## Continuous Integration
 
-This project is tailored specifically for the **`qwencode`** pull request agent:
-- **Go 1.19 Target**: Strict syntax compliance; no Go 1.20+ constructs (`errors.Join`, `min`/`max` built-ins, `context.WithCancelCause`).
-- **Zero External CGO**: Self-contained standard library architecture for instant compilation without toolchain friction.
-- **Deterministic Unit Tests**: Clean fixtures and mathematical tolerances verified across all platforms.
+The [GitHub Actions workflow](.github/workflows/ci.yml) uses Go 1.19 on Ubuntu to verify dependencies, run package tests with the race detector, build the CLI, and smoke-test `scan`.
