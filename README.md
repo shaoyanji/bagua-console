@@ -215,3 +215,5 @@ In the web console, drop one `.md` dossier at a time, optionally with its refere
 ## Continuous Integration
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) uses Go 1.19 on Ubuntu to verify dependencies, run package tests with the race detector, build the CLI, and smoke-test `scan`.
+
+Code must stay compatible with Go 1.19: do not use `errors.Join`, the `min` and `max` built-ins, or `context.WithCancelCause`.
